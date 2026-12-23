@@ -6,6 +6,15 @@
     "overview": "Missed episodes first in Next Up, whole shows in Recently Added.",
     "owner": "gigax2",
     "category": "General",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/tag/v1.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/download/v1.0.0.0/tv-home-rows-1.0.0.0.zip",
+        "checksum": "a1e5b1bf834a8670d9c370275c43c7ff",
+        "timestamp": "2026-12-23T15:45:13Z"
+      }
+    ]
   }
 ]
