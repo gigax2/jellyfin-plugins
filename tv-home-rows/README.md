@@ -1,0 +1,43 @@
+# TV Home Rows
+
+A Jellyfin plugin that changes two rows of Jellyfin's home page, in every app that asks the server for them. Built for Jellyfin 12.4.
+
+## Next Up: missed episodes first
+
+Jellyfin continues a show after the furthest episode you have watched. If you watched 1, 2 and 4, it offers 5.
+With this plugin it offers 3.
+
+- Only shows that Jellyfin puts in Next Up are changed. A show with nothing left after the furthest watched
+  episode stays out, even if an earlier one was missed.
+- If you started a show in the middle, it goes back to the first episode. Mark episodes as watched to skip them.
+- Episodes that are missing on the server count too, with Jellyfin's red **Missing** badge:
+  - Something has to add them to the library, such as the TheTVDB plugin with its *Missing Episode Fetcher*, and
+    the user needs *Display missing episodes within seasons* on (user settings → Display).
+  - They only count after an episode you have watched. Otherwise a show whose older seasons are not on the server
+    would be stuck at its first episode. Episodes that have not aired yet do not count.
+  - A show's own page does not offer them, because apps use its Next Up to know what the Play button starts.
+- Missed specials are not shown.
+- A second file of a watched episode, or one that is part of a watched double episode, does not count as missed.
+- If the missed episode is already started, it is in Continue Watching and the show is not in Next Up.
+- Shows are sorted by when you last watched them, so that a show moves to the front when you watch a missed
+  episode.
+
+## Recently Added: whole shows only
+
+Jellyfin shows an episode, a season or a show, depending on what was added. With this plugin it is always the
+show, once. A show moves to the front when it gets a new episode.
+
+## Install
+
+[As described here](../README.md#install). Settings: Dashboard → Plugins → TV Home Rows (each row can be turned off).
+
+Versions before 1.0.2.0 can disappear when Jellyfin restarts after an update or uninstall. Installing the current
+version from the catalog fixes that.
+
+## How it works
+
+Jellyfin makes the rows with two services, `ITVSeriesManager` and `IUserViewManager`. The plugin puts its own
+around them (`src/Plugin.cs`): `src/NextUpRow.cs` and `src/RecentlyAddedRow.cs` ask the original and change its
+answer. The episode numbers and what was watched are read from the database in one query for all shows, because
+asking Jellyfin's library show by show is slow. Check the plugin after a Jellyfin upgrade: if something fails,
+Jellyfin's own row is shown and the error is in Jellyfin's log.

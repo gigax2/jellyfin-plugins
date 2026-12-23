@@ -1,57 +1,35 @@
-# TV Home Rows
+# Jellyfin plugins
 
-A Jellyfin plugin that changes two rows of Jellyfin's home page, in every app that asks the server for them. Built for Jellyfin 12.4.
+Plugins for Jellyfin 12.4, all in one catalog.
 
-## Next Up: missed episodes first
-
-Jellyfin continues a show after the furthest episode you have watched. If you watched 1, 2 and 4, it offers 5.
-With this plugin it offers 3.
-
-- Only shows that Jellyfin puts in Next Up are changed. A show with nothing left after the furthest watched
-  episode stays out, even if an earlier one was missed.
-- If you started a show in the middle, it goes back to the first episode. Mark episodes as watched to skip them.
-- Episodes that are missing on the server count too, with Jellyfin's red **Missing** badge:
-  - Something has to add them to the library, such as the TheTVDB plugin with its *Missing Episode Fetcher*, and
-    the user needs *Display missing episodes within seasons* on (user settings → Display).
-  - They only count after an episode you have watched. Otherwise a show whose older seasons are not on the server
-    would be stuck at its first episode. Episodes that have not aired yet do not count.
-  - A show's own page does not offer them, because apps use its Next Up to know what the Play button starts.
-- Missed specials are not shown.
-- A second file of a watched episode, or one that is part of a watched double episode, does not count as missed.
-- If the missed episode is already started, it is in Continue Watching and the show is not in Next Up.
-- Shows are sorted by when you last watched them, so that a show moves to the front when you watch a missed
-  episode.
-
-## Recently Added: whole shows only
-
-Jellyfin shows an episode, a season or a show, depending on what was added. With this plugin it is always the
-show, once. A show moves to the front when it gets a new episode.
+| | |
+|---|---|
+| <img src="artwork/tv-home-rows.png" width="260" alt=""> | **[TV Home Rows](tv-home-rows/README.md)**<br>Next Up shows the first unwatched episode of a show instead of skipping it, also if it is missing on the server. Recently Added shows whole shows instead of single episodes and seasons. |
+| <img src="artwork/hide-tagged.png" width="260" alt=""> | **[Hide Tagged](hide-tagged/README.md)**<br>Decides by tags which albums and artists the Albums, Album Artists and Artists pages show. Goes with the Spotify playlists of the Lidarr plugin [AlbumManager](https://github.com/gigax2/AlbumManager). |
+| <img src="artwork/my-plugins-tab.png" width="260" alt=""> | **[My Plugins Tab](my-plugins-tab/README.md)**<br>A tab for these plugins on the dashboard's plugin page, in place of the Live TV filter. |
 
 ## Install
 
-1. Jellyfin → **Dashboard → Plugins → Repositories** (in some versions **Catalog → Repositories**) → add
-   `https://raw.githubusercontent.com/gigax2/jellyfin-tv-home-rows/main/manifest.json`
-2. Install **TV Home Rows** from the catalog and restart Jellyfin.
+1. Jellyfin → **Dashboard → Plugins → Manage Repositories** → add
+   `https://raw.githubusercontent.com/gigax2/jellyfin-plugins/main/manifest.json`
+2. Under **Available**, click the picture of a plugin, then **Install**.
+3. Restart Jellyfin.
 
-By hand: take `tv-home-rows-<version>.zip` from the
-[releases](https://github.com/gigax2/jellyfin-tv-home-rows/releases). Stop Jellyfin, delete all folders
-`<jellyfin config>/plugins/TV Home Rows_...`, unpack the zip into `<jellyfin config>/plugins/TV Home Rows_<version>/`
-and start Jellyfin.
+By hand: take the plugin's zip from the [releases](https://github.com/gigax2/jellyfin-plugins/releases). Stop
+Jellyfin, delete all folders `<jellyfin config>/plugins/<plugin name>_...`, unpack the zip into
+`<jellyfin config>/plugins/<plugin name>_<version>/` and start Jellyfin.
 
-Versions before 1.0.2.0 can disappear when Jellyfin restarts after an update or uninstall. Installing the current
-version from the catalog fixes that.
+## Build and release
 
-Settings: Dashboard → Plugins → TV Home Rows (each row can be turned off).
+`./build.sh <plugin>` builds a plugin into `<plugin>/dist/`, for example `./build.sh tv-home-rows`.
 
-## Build
+To release one, push a tag with its folder name and version, like `tv-home-rows-v1.0.3.0`. GitHub builds it, publishes
+the release and adds it to the catalog, `manifest.json` on `main`.
 
-`./build.sh` writes `dist/Jellyfin.Plugin.TvHomeRows.dll`. To release, push a tag like `v1.0.1.0`: GitHub
-builds it, publishes the release and adds it to `manifest.json` on `main`.
+A new plugin needs a folder with `src/`, a picture in `artwork/` and an entry in `manifest.json`:
 
-## How it works
-
-Jellyfin makes the rows with two services, `ITVSeriesManager` and `IUserViewManager`. The plugin puts its own
-around them (`src/Plugin.cs`): `src/NextUpRow.cs` and `src/RecentlyAddedRow.cs` ask the original and change its
-answer. The episode numbers and what was watched are read from the database in one query for all shows, because
-asking Jellyfin's library show by show is slow. Check the plugin after a Jellyfin upgrade: if something fails,
-Jellyfin's own row is shown and the error is in Jellyfin's log.
+- The folder is the plugin's name in lower case with dashes.
+- `"category": "gigax2"` puts it on the My plugins tab.
+- Jellyfin loads a picture only once per plugin version, so a changed one needs a new file name.
+- The plugin's id has to sort after the id Jellyfin makes from its name (the MD5 of the UTF-16 name, as a GUID).
+  Otherwise Jellyfin can delete the plugin at startup if an update or uninstall left an empty folder behind.
