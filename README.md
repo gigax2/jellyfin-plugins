@@ -10,6 +10,12 @@ With this plugin it offers 3.
 - Only shows that Jellyfin puts in Next Up are changed. A show with nothing left after the furthest watched
   episode stays out, even if an earlier one was missed.
 - If you started a show in the middle, it goes back to the first episode. Mark episodes as watched to skip them.
+- Episodes that are missing on the server count too, with Jellyfin's red **Missing** badge:
+  - Something has to add them to the library, such as the TheTVDB plugin with its *Missing Episode Fetcher*, and
+    the user needs *Display missing episodes within seasons* on (user settings → Display).
+  - They only count after an episode you have watched. Otherwise a show whose older seasons are not on the server
+    would be stuck at its first episode. Episodes that have not aired yet do not count.
+  - A show's own page does not offer them, because apps use its Next Up to know what the Play button starts.
 - Missed specials are not shown.
 - A second file of a watched episode, or one that is part of a watched double episode, does not count as missed.
 - If the missed episode is already started, it is in Continue Watching and the show is not in Next Up.

@@ -17,7 +17,7 @@ using Episode = MediaBrowser.Controller.Entities.TV.Episode;
 namespace Jellyfin.Plugin.TvHomeRows
 {
     // Jellyfin continues a show after its furthest watched episode. Here, the first unwatched episode before
-    // that one takes its place.
+    // that one takes its place, also if it is missing on the server.
     public sealed class NextUpRow : ITVSeriesManager
     {
         private readonly ITVSeriesManager _jellyfin;
@@ -35,8 +35,8 @@ namespace Jellyfin.Plugin.TvHomeRows
             _logger = logger;
         }
 
-        // An episode file as the database has it. Reading only this is much faster than loading the episodes.
-        private sealed record EpisodeRow(string Show, Guid Id, int? Season, int? Number, bool IsOtherVersion, bool Watched, DateTime? LastPlayed);
+        // An episode as the database has it. Reading only this is much faster than loading the episodes.
+        private sealed record EpisodeRow(string Show, Guid Id, int? Season, int? Number, bool IsMissing, bool IsOtherVersion, bool Watched, DateTime? LastPlayed);
 
         public QueryResult<BaseItem> GetNextUp(NextUpQuery query, DtoOptions options) =>
             Change(query, q => _jellyfin.GetNextUp(q, options));
@@ -78,13 +78,16 @@ namespace Jellyfin.Plugin.TvHomeRows
                 EnableResumable = true,
                 EnableRewatching = query.EnableRewatching
             }).Items.OfType<Episode>().ToList();
+
+            // Apps ask for the next episode of one show to know what its Play button starts. A missing one would break that.
+            var withMissing = user.DisplayMissingEpisodes && (query.SeriesId ?? Guid.Empty) == Guid.Empty;
             var shows = EpisodesOf(all.Select(e => e.SeriesPresentationUniqueKey), user);
 
             // Jellyfin sorts by when the furthest watched episode was watched. A show would then stay where it is
             // while its missed episodes are watched.
             var shown = all.OrderByDescending(e => shows[e.SeriesPresentationUniqueKey ?? string.Empty].Max(row => row.LastPlayed) ?? DateTime.MinValue)
                 // With rewatching on, the list also has watched episodes. Those stay as they are.
-                .Select(e => query.EnableRewatching && AnyVersion(e, user, d => d.Played) ? e : Missed(e, shows[e.SeriesPresentationUniqueKey ?? string.Empty], user) ?? e)
+                .Select(e => query.EnableRewatching && AnyVersion(e, user, d => d.Played) ? e : Missed(e, shows[e.SeriesPresentationUniqueKey ?? string.Empty], user, withMissing) ?? e)
                 .DistinctBy(e => e.Id);
 
             // Started episodes are in Continue Watching.
@@ -115,12 +118,13 @@ namespace Jellyfin.Plugin.TvHomeRows
             var type = typeof(Episode).FullName;
             using var database = _database.CreateDbContext();
             return database.BaseItems.AsNoTracking()
-                .Where(e => e.Type == type && !e.IsVirtualItem && e.SeriesPresentationUniqueKey != null && keys.Contains(e.SeriesPresentationUniqueKey))
+                .Where(e => e.Type == type && e.SeriesPresentationUniqueKey != null && keys.Contains(e.SeriesPresentationUniqueKey))
                 .Select(e => new EpisodeRow(
                     e.SeriesPresentationUniqueKey!,
                     e.Id,
                     e.ParentIndexNumber,
                     e.IndexNumber,
+                    e.IsVirtualItem,
                     e.PrimaryVersionId != null,
                     e.UserData!.Any(d => d.UserId == user.Id && d.Played),
                     e.UserData!.Where(d => d.UserId == user.Id).Max(d => d.LastPlayedDate)))
@@ -128,18 +132,23 @@ namespace Jellyfin.Plugin.TvHomeRows
                 .ToLookup(row => row.Show);
         }
 
-        private Episode? Missed(Episode next, IEnumerable<EpisodeRow> show, User user)
+        private Episode? Missed(Episode next, IEnumerable<EpisodeRow> show, User user, bool withMissing)
         {
             // Specials and files without a number have no place among the others.
             var episodes = show.Where(row => row.Season > 0 && row.Number != null)
-                .OrderBy(row => row.Season).ThenBy(row => row.Number).ThenBy(row => row.IsOtherVersion).ToList();
+                .OrderBy(row => row.Season).ThenBy(row => row.Number).ThenBy(row => row.IsMissing).ThenBy(row => row.IsOtherVersion).ToList();
             var watched = episodes.Where(row => row.Watched).ToList();
+
+            // A missing episode only counts after a watched one. Otherwise a show whose older seasons are not on
+            // the server would be stuck at its first episode.
+            var firstWatched = watched.Count > 0 ? episodes.IndexOf(watched[0]) : episodes.Count;
             return episodes
-                .Where(row => !row.Watched)
+                .Where((row, i) => !row.Watched && (!row.IsMissing || (withMissing && i > firstWatched)))
                 .TakeWhile(row => IsBefore(row, next))
                 .Where(row => !IsWatched(row, watched))
                 .Select(row => _library.GetItemById<Episode>(row.Id, user))
-                .FirstOrDefault(episode => episode != null);
+                // Not aired yet: the same test as Jellyfin's apps. IsUnaired is still true on the day it airs.
+                .FirstOrDefault(episode => episode != null && !(episode.IsVirtualItem && episode.PremiereDate > DateTime.UtcNow));
         }
 
         // Another file of the same episode was watched, or a double episode that contains it.
