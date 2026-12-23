@@ -26,7 +26,16 @@
     "owner": "gigax2",
     "category": "gigax2",
     "imageUrl": "https://raw.githubusercontent.com/gigax2/jellyfin-plugins/main/artwork/my-plugins-tab.png",
-    "versions": []
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "https://github.com/gigax2/jellyfin-plugins/releases/tag/my-plugins-tab-v1.0.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/gigax2/jellyfin-plugins/releases/download/my-plugins-tab-v1.0.0.0/my-plugins-tab-1.0.0.0.zip",
+        "checksum": "c344f26121d9cad280c14aa0b76cb9bc",
+        "timestamp": "2026-12-23T18:10:17Z"
+      }
+    ]
   },
   {
     "guid": "f968087f-ec4e-42ef-b201-f8234ef74d23",
