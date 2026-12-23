@@ -34,8 +34,12 @@ show, once. A show moves to the front when it gets a new episode.
 2. Install **TV Home Rows** from the catalog and restart Jellyfin.
 
 By hand: take `tv-home-rows-<version>.zip` from the
-[releases](https://github.com/gigax2/jellyfin-tv-home-rows/releases), unpack it into
-`<jellyfin config>/plugins/TV Home Rows_<version>/` and restart Jellyfin.
+[releases](https://github.com/gigax2/jellyfin-tv-home-rows/releases). Stop Jellyfin, delete all folders
+`<jellyfin config>/plugins/TV Home Rows_...`, unpack the zip into `<jellyfin config>/plugins/TV Home Rows_<version>/`
+and start Jellyfin.
+
+Versions before 1.0.2.0 can disappear when Jellyfin restarts after an update or uninstall. Installing the current
+version from the catalog fixes that.
 
 Settings: Dashboard → Plugins → TV Home Rows (each row can be turned off).
 

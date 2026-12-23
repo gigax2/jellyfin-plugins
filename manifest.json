@@ -1,28 +1,11 @@
 [
   {
-    "guid": "0cb7f2f4-6a53-4b0b-8a43-6d1f0b7c25e9",
+    "guid": "f968087f-ec4e-42ef-b201-f8234ef74d23",
     "name": "TV Home Rows",
     "description": "Next Up shows the first unwatched episode of a show instead of skipping it, and Recently Added shows whole shows instead of single episodes and seasons.",
     "overview": "Missed episodes first in Next Up, whole shows in Recently Added.",
     "owner": "gigax2",
     "category": "General",
-    "versions": [
-      {
-        "version": "1.0.1.0",
-        "changelog": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/tag/v1.0.1.0",
-        "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/download/v1.0.1.0/tv-home-rows-1.0.1.0.zip",
-        "checksum": "7ac0e3180e6aee226bb51ccde9d08f1e",
-        "timestamp": "2026-12-23T16:14:31Z"
-      },
-      {
-        "version": "1.0.0.0",
-        "changelog": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/tag/v1.0.0.0",
-        "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/gigax2/jellyfin-tv-home-rows/releases/download/v1.0.0.0/tv-home-rows-1.0.0.0.zip",
-        "checksum": "a1e5b1bf834a8670d9c370275c43c7ff",
-        "timestamp": "2026-12-23T15:45:13Z"
-      }
-    ]
+    "versions": []
   }
 ]

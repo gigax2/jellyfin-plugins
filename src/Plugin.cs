@@ -28,7 +28,10 @@ namespace Jellyfin.Plugin.TvHomeRows
 
         public override string Description => "Missed episodes first in Next Up, whole shows in Recently Added.";
 
-        public override Guid Id => new Guid("0cb7f2f4-6a53-4b0b-8a43-6d1f0b7c25e9");
+        // Has to sort after f4001e39-a3c5-1098-777d-648d59f40c9a. Jellyfin gives that id to a folder "TV Home Rows_..."
+        // that an uninstall or update could not fully delete. At startup it keeps the last of all folders with the
+        // same plugin name and deletes the others, which with a smaller id is this plugin.
+        public override Guid Id => new Guid("f968087f-ec4e-42ef-b201-f8234ef74d23");
 
         public IEnumerable<PluginPageInfo> GetPages() => new[]
         {
