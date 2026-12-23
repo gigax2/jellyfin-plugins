@@ -1,0 +1,50 @@
+# Builds the plugin, publishes it as a release and adds it to manifest.json, the catalog that Jellyfin reads.
+# Trigger: push a tag like v1.0.0.0 (made from main).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build and package
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          dotnet build src -c Release -o dist -p:Version="$VERSION" -p:DebugType=none
+          (cd dist && zip "../tv-home-rows-$VERSION.zip" Jellyfin.Plugin.TvHomeRows.dll)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2.0.8
+        with:
+          files: tv-home-rows-*.zip
+          name: TV Home Rows ${{ env.VERSION }}
+          body: |
+            Jellyfin plugin: missed episodes first in Next Up, whole shows in Recently Added. For Jellyfin 12.4.
+
+            Install: add `https://raw.githubusercontent.com/${{ github.repository }}/main/manifest.json` as a plugin repository in Jellyfin. See the [README](https://github.com/${{ github.repository }}#install).
+
+      - name: Add the version to the catalog
+        run: |
+          ZIP="tv-home-rows-$VERSION.zip"
+          cp "$ZIP" "$RUNNER_TEMP/"
+          git fetch origin main
+          git checkout -f -B main origin/main
+          python3 add-version.py "$VERSION" "$RUNNER_TEMP/$ZIP" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$ZIP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$VERSION in the catalog" manifest.json
+          git push origin main

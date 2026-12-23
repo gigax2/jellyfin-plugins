@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "0cb7f2f4-6a53-4b0b-8a43-6d1f0b7c25e9",
+    "name": "TV Home Rows",
+    "description": "Next Up shows the first unwatched episode of a show instead of skipping it, and Recently Added shows whole shows instead of single episodes and seasons.",
+    "overview": "Missed episodes first in Next Up, whole shows in Recently Added.",
+    "owner": "gigax2",
+    "category": "General",
+    "versions": []
+  }
+]
