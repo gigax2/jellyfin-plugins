@@ -28,6 +28,14 @@
     "imageUrl": "https://raw.githubusercontent.com/gigax2/jellyfin-plugins/main/artwork/my-plugins-tab.png",
     "versions": [
       {
+        "version": "1.1.0.0",
+        "changelog": "https://github.com/gigax2/jellyfin-plugins/releases/tag/my-plugins-tab-v1.1.0.0",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/gigax2/jellyfin-plugins/releases/download/my-plugins-tab-v1.1.0.0/my-plugins-tab-1.1.0.0.zip",
+        "checksum": "4669ab85938649b4f64c7c1b05eadb21",
+        "timestamp": "2026-12-23T18:48:42Z"
+      },
+      {
         "version": "1.0.0.0",
         "changelog": "https://github.com/gigax2/jellyfin-plugins/releases/tag/my-plugins-tab-v1.0.0.0",
         "targetAbi": "12.4.0.0",
